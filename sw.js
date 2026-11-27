@@ -3,7 +3,7 @@
    Importante: para los archivos propios va PRIMERO A LA RED y solo tira de la
    copia guardada si no hay conexión. Si fuese al revés, una versión nueva no
    llegaría nunca al móvil que ya la tiene instalada. */
-var CACHE = "ruta-equipo-v2";
+var CACHE = "ruta-equipo-v3";
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", function(e){
@@ -33,10 +33,13 @@ self.addEventListener("fetch", function(e){
   if (url.hostname === "nominatim.openstreetmap.org") return;
 
   if (url.origin === self.location.origin){
-    /* Archivos de la app: red primero, copia guardada de reserva. */
+    /* Archivos de la app: red primero, copia guardada de reserva.
+       Con "no-store" saltamos la caché del navegador: GitHub Pages pide
+       guardar la página 10 minutos, y sin esto una versión nueva tardaría
+       en llegar o no llegaría. */
     e.respondWith((async function(){
       try {
-        var res = await fetch(req);
+        var res = await fetch(req.url, { cache: "no-store", credentials: "same-origin" });
         if (res && res.ok){
           var copy = res.clone();
           caches.open(CACHE).then(function(c){ c.put(req, copy); }).catch(function(){});
