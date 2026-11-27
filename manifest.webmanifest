@@ -1,7 +1,7 @@
 {
   "name": "Ruta del Día",
   "short_name": "Ruta",
-  "description": "Escanea la hoja de clientes y ordena la ruta en tramos para Google Maps.",
+  "description": "Escribe las direcciones y ordena la ruta en tramos para Google Maps.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,7 +10,9 @@
   "theme_color": "#1B1A17",
   "lang": "es",
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

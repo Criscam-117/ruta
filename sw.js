@@ -3,8 +3,9 @@
    Importante: para los archivos propios va PRIMERO A LA RED y solo tira de la
    copia guardada si no hay conexión. Si fuese al revés, una versión nueva no
    llegaría nunca al móvil que ya la tiene instalada. */
-var CACHE = "ruta-equipo-v3";
-var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+var CACHE = "ruta-equipo-v4";
+var SHELL = ["./", "./index.html", "./manifest.webmanifest",
+             "./icon.svg", "./icon-192.png", "./icon-512.png", "./icon-maskable.png"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(
