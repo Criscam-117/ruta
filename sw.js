@@ -1,12 +1,15 @@
-/* Service worker: deja la app funcionando sin internet.
-   Guarda los archivos propios al instalar, y lo que se descarga de los CDN
-   (el lector de texto y sus datos de idioma) la primera vez que se usan. */
-var CACHE = "ruta-equipo-v1";
+/* Service worker: deja la app funcionando sin cobertura.
+
+   Importante: para los archivos propios va PRIMERO A LA RED y solo tira de la
+   copia guardada si no hay conexión. Si fuese al revés, una versión nueva no
+   llegaría nunca al móvil que ya la tiene instalada. */
+var CACHE = "ruta-equipo-v2";
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", function(e){
   e.waitUntil(
     caches.open(CACHE).then(function(c){ return c.addAll(SHELL); })
+      .catch(function(){})
       .then(function(){ return self.skipWaiting(); })
   );
 });
@@ -29,21 +32,38 @@ self.addEventListener("fetch", function(e){
   /* La geocodificación nunca se guarda: son direcciones de clientes. */
   if (url.hostname === "nominatim.openstreetmap.org") return;
 
-  e.respondWith((async function(){
-    var cached = await caches.match(req);
-    if (cached) return cached;
-    try {
-      var res = await fetch(req);
-      if (res && (res.ok || res.type === "opaque")){
-        var copy = res.clone();
-        var c = await caches.open(CACHE);
-        c.put(req, copy).catch(function(){});
+  if (url.origin === self.location.origin){
+    /* Archivos de la app: red primero, copia guardada de reserva. */
+    e.respondWith((async function(){
+      try {
+        var res = await fetch(req);
+        if (res && res.ok){
+          var copy = res.clone();
+          caches.open(CACHE).then(function(c){ c.put(req, copy); }).catch(function(){});
+        }
+        return res;
+      } catch(err){
+        var hit = await caches.match(req);
+        if (hit) return hit;
+        if (req.mode === "navigate"){
+          var idx = await caches.match("./index.html");
+          if (idx) return idx;
+        }
+        throw err;
       }
-      return res;
-    } catch(err){
-      var fallback = await caches.match("./index.html");
-      if (req.mode === "navigate" && fallback) return fallback;
-      throw err;
+    })());
+    return;
+  }
+
+  /* Lo de fuera (las tipografías): copia guardada primero, que no cambia. */
+  e.respondWith((async function(){
+    var hit = await caches.match(req);
+    if (hit) return hit;
+    var res = await fetch(req);
+    if (res && (res.ok || res.type === "opaque")){
+      var copy = res.clone();
+      caches.open(CACHE).then(function(c){ c.put(req, copy); }).catch(function(){});
     }
+    return res;
   })());
 });
