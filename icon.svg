@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#1B1A17"/>
+  <!-- camino de A a C -->
+  <path d="M136 384 C 136 300, 376 292, 376 212 C 376 150, 300 136, 232 136"
+        fill="none" stroke="#F5A623" stroke-width="26" stroke-linecap="round" stroke-dasharray="4 46"/>
+  <circle cx="136" cy="384" r="46" fill="#F5A623"/>
+  <circle cx="376" cy="212" r="38" fill="#F5A623" opacity=".55"/>
+  <circle cx="232" cy="136" r="30" fill="#F5A623" opacity=".3"/>
+  <text x="136" y="384" font-family="Arial Narrow, Arial, sans-serif" font-size="56" font-weight="700"
+        fill="#1B1A17" text-anchor="middle" dominant-baseline="central">A</text>
+</svg>

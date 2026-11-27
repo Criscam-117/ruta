@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruta del Día</title>
+<meta name="theme-color" content="#1B1A17">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F4F2ED; --surface:#FFFFFF; --surface-2:#EDEAE2; --line:#DCD7CB;
+  --fg:#1B1A17; --fg-dim:#6E685C;
+  --accent:#9A4B06; --accent-soft:#FDF0DC; --accent-ink:#FFFFFF;
+  --ok:#15692F; --ok-soft:#E3F2E6;
+  --warn:#9C2A16; --warn-soft:#FBE8E2;
+  --badge:#1B1A17; --badge-ink:#F7D08A;
+  --shadow:0 1px 2px rgba(27,26,23,.08), 0 6px 16px rgba(27,26,23,.05);
+  --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-cond:'Barlow Condensed','Arial Narrow',var(--font-ui);
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131311; --surface:#1C1C19; --surface-2:#262521; --line:#36352F;
+    --fg:#F4F1E9; --fg-dim:#9C9789;
+    --accent:#F5A623; --accent-soft:#33260F; --accent-ink:#1A1304;
+    --ok:#5FD37F; --ok-soft:#16301D;
+    --warn:#F08B70; --warn-soft:#3A1C14;
+    --badge:#F5A623; --badge-ink:#1A1304;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 16px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131311; --surface:#1C1C19; --surface-2:#262521; --line:#36352F;
+  --fg:#F4F1E9; --fg-dim:#9C9789;
+  --accent:#F5A623; --accent-soft:#33260F; --accent-ink:#1A1304;
+  --ok:#5FD37F; --ok-soft:#16301D;
+  --warn:#F08B70; --warn-soft:#3A1C14;
+  --badge:#F5A623; --badge-ink:#1A1304;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 16px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--fg); font-family:var(--font-ui); font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:20; background:var(--surface)}
+h1,h2,h3{margin:0; text-wrap:balance}
+img{max-width:100%}
+[hidden]{display:none!important}
+button{font:inherit; color:inherit}
+.tnum{font-variant-numeric:tabular-nums}
+
+.topbar{position:sticky; top:env(safe-area-inset-top,0px); z-index:15; background:var(--surface); border-bottom:1px solid var(--line)}
+.topbar-in{padding-block:.6rem .7rem;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+  display:flex; align-items:center; gap:.6rem; flex-wrap:wrap}
+.brand{font-family:var(--font-cond); font-weight:700; font-size:1.5rem; letter-spacing:.01em; line-height:1; text-transform:uppercase}
+.brand span.b{color:var(--accent)}
+.topbar-right{margin-left:auto; display:flex; align-items:center; gap:.5rem; min-width:0}
+.daypick{font:inherit; font-variant-numeric:tabular-nums; background:var(--surface-2); color:var(--fg);
+  border:1px solid var(--line); border-radius:9px; padding:.4rem .5rem; min-width:0}
+.lang{display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden}
+.lang button{border:0; background:var(--surface-2); padding:.42rem .55rem; font-size:.85rem; font-weight:700; cursor:pointer; letter-spacing:.04em}
+.lang button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.tally{font-family:var(--font-cond); font-size:1.05rem; font-weight:600; color:var(--fg-dim); white-space:nowrap}
+.tally b{color:var(--fg); font-size:1.3rem}
+
+.wrap{padding-block:1rem 4rem;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+  max-width:760px; margin-inline:auto; display:flex; flex-direction:column; gap:1rem}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:1rem}
+.eyebrow{font-family:var(--font-cond); text-transform:uppercase; letter-spacing:.08em; font-size:.85rem; font-weight:600; color:var(--fg-dim)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:46px; padding:.6rem 1rem;
+  border-radius:11px; border:1px solid var(--line); background:var(--surface-2); font-weight:600; cursor:pointer; text-align:center}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.btn[disabled]{opacity:.45; cursor:default}
+.btn-primary{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+.btn-maps{background:var(--badge); color:var(--badge-ink); border-color:transparent}
+.btn-danger{color:var(--warn); border-color:var(--line); background:transparent}
+.btn-sm{min-height:40px; padding:.35rem .7rem; font-size:.9rem; border-radius:9px}
+.btn-row{display:flex; gap:.5rem; flex-wrap:wrap}
+.btn-row>.btn{flex:1 1 auto; min-width:0}
+.chip{display:inline-flex; align-items:center; gap:.3rem; font-size:.78rem; font-weight:600; padding:.15rem .5rem;
+  border-radius:999px; background:var(--surface-2); color:var(--fg-dim); white-space:nowrap}
+.chip-warn{background:var(--warn-soft); color:var(--warn)}
+.chip-ok{background:var(--ok-soft); color:var(--ok)}
+.field{display:flex; flex-direction:column; gap:.25rem; min-width:0}
+.field label{font-size:.8rem; font-weight:600; color:var(--fg-dim)}
+.field input,.field select{font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line);
+  border-radius:10px; padding:.6rem .65rem; min-width:0; width:100%}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:.6rem}
+@media (max-width:420px){ .grid2{grid-template-columns:1fr} }
+.note{font-size:.85rem; color:var(--fg-dim)}
+.sw{display:flex; align-items:flex-start; gap:.6rem; padding:.55rem 0}
+.sw input{width:24px; height:24px; accent-color:var(--accent); flex:none; margin-top:.15rem}
+.sw span{font-size:.9rem}
+
+.scan{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:1rem; display:flex; flex-direction:column; gap:.7rem}
+.scan-head{display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap}
+.scan-title{font-family:var(--font-cond); font-size:1.35rem; font-weight:600; text-transform:uppercase; letter-spacing:.02em}
+.shot{min-height:58px; font-size:1.05rem}
+.status{display:flex; align-items:center; gap:.6rem; padding:.7rem .8rem; border-radius:11px; background:var(--accent-soft); color:var(--accent); font-weight:600}
+.spin{width:18px; height:18px; border-radius:50%; border:3px solid currentColor; border-top-color:transparent; animation:sp .8s linear infinite; flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){ .spin{animation-duration:2.4s} }
+.status-err{background:var(--warn-soft); color:var(--warn)}
+.bar{height:7px; border-radius:4px; background:var(--surface-2); overflow:hidden}
+.bar i{display:block; height:100%; background:var(--accent); width:0; transition:width .2s}
+.thumbs{display:flex; gap:.4rem; flex-wrap:wrap}
+.thumbs img{width:54px; height:54px; object-fit:cover; border-radius:9px; border:1px solid var(--line)}
+details.raw{border:1px solid var(--line); border-radius:11px; padding:.6rem .8rem}
+details.raw summary{cursor:pointer; font-size:.9rem; font-weight:600; color:var(--fg-dim)}
+details.raw pre{white-space:pre-wrap; overflow-wrap:anywhere; font-size:.82rem; color:var(--fg-dim); max-height:40vh; overflow:auto; margin:.6rem 0 0}
+
+.cand{border:1px solid var(--line); border-radius:12px; padding:.8rem; background:var(--bg); display:flex; flex-direction:column; gap:.6rem}
+.cand-top{display:flex; align-items:center; gap:.6rem}
+.cand-top input[type=checkbox]{width:24px; height:24px; accent-color:var(--accent); flex:none}
+.cand-top .eyebrow{flex:1}
+
+.leg{background:var(--surface); border:2px solid var(--accent); border-radius:14px; padding:1rem; display:flex; flex-direction:column; gap:.7rem}
+.leg-head{display:flex; align-items:baseline; gap:.5rem; flex-wrap:wrap}
+.leg-no{font-family:var(--font-cond); font-size:1.5rem; font-weight:700; text-transform:uppercase; line-height:1}
+.leg-bar{display:flex; gap:3px; height:7px}
+.leg-bar i{flex:1; border-radius:2px; background:var(--surface-2)}
+.leg-bar i.on{background:var(--accent)}
+.leg-bar i.cur{background:var(--badge)}
+
+.stops{display:flex; flex-direction:column; gap:.6rem; list-style:none; padding:0; margin:0}
+.stop{display:grid; grid-template-columns:auto 1fr; gap:.5rem .8rem; background:var(--surface); border:1px solid var(--line);
+  border-radius:14px; padding:.8rem; box-shadow:var(--shadow)}
+.stop.is-done{opacity:.55; box-shadow:none}
+.stop.in-leg{border-color:var(--accent)}
+.stop.is-next{border-color:var(--accent); border-width:2px; padding:calc(.8rem - 1px)}
+.badge{grid-row:1/3; width:46px; height:46px; border-radius:12px; background:var(--badge); color:var(--badge-ink);
+  font-family:var(--font-cond); font-weight:700; font-size:1.55rem; line-height:46px; text-align:center; flex:none}
+.stop.is-done .badge{background:var(--surface-2); color:var(--fg-dim)}
+.stop-main{min-width:0; display:flex; flex-direction:column; gap:.15rem}
+.stop-time{font-family:var(--font-cond); font-size:1.5rem; font-weight:700; line-height:1.05; font-variant-numeric:tabular-nums}
+.stop-time.free{font-size:1rem; font-weight:600; color:var(--fg-dim); text-transform:uppercase; letter-spacing:.06em}
+.stop-name{font-weight:600; overflow-wrap:anywhere}
+.stop-addr{color:var(--fg-dim); font-size:.95rem; overflow-wrap:anywhere}
+.stop.is-done .stop-name{text-decoration:line-through}
+.stop-chips{display:flex; gap:.35rem; flex-wrap:wrap; margin-top:.15rem}
+.stop-acts{grid-column:2; display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.3rem}
+.icon-btn{min-height:40px; min-width:40px; padding:.3rem .55rem; border-radius:9px; border:1px solid var(--line);
+  background:transparent; cursor:pointer; font-size:1rem; line-height:1}
+.icon-btn:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.list-head{display:flex; align-items:center; gap:.6rem; margin-bottom:.5rem; flex-wrap:wrap}
+.list-head .eyebrow{flex:1}
+
+.empty{border:2px dashed var(--line); border-radius:14px; padding:1.5rem 1.1rem; text-align:center; display:flex; flex-direction:column; gap:.6rem; align-items:center}
+.empty-letters{display:flex; gap:.4rem}
+.empty-letters span{width:38px; height:38px; border-radius:10px; background:var(--surface-2); color:var(--fg-dim);
+  font-family:var(--font-cond); font-weight:700; font-size:1.4rem; line-height:38px}
+
+.sheet{position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center}
+.sheet-in{background:var(--surface); width:100%; max-width:600px; border-radius:16px 16px 0 0; border:1px solid var(--line);
+  padding:1rem; padding-bottom:calc(1rem + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+  display:flex; flex-direction:column; gap:.7rem; max-height:88vh; overflow:auto}
+.sheet-title{font-family:var(--font-cond); font-size:1.4rem; font-weight:600; text-transform:uppercase}
+
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(1rem + env(safe-area-inset-bottom,0px)); z-index:60;
+  background:var(--badge); color:var(--badge-ink); padding:.7rem 1rem; border-radius:11px; font-weight:600; box-shadow:var(--shadow); max-width:90vw}
+details.help{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:.8rem 1rem}
+details.help summary{cursor:pointer; font-weight:600}
+details.help p{margin:.6rem 0 0; font-size:.92rem; color:var(--fg-dim)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <h1 class="brand"><span id="brandA">Ruta del</span> <span class="b" id="brandB">Día</span></h1>
+    <div class="topbar-right">
+      <div class="lang" role="group" aria-label="Idioma / Sprache">
+        <button type="button" id="langEs" aria-pressed="true">ES</button>
+        <button type="button" id="langDe" aria-pressed="false">DE</button>
+      </div>
+      <input class="daypick" type="date" id="day">
+      <span class="tally" id="tally"></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="scan">
+    <div class="scan-head">
+      <h2 class="scan-title" data-t="addTitle"></h2>
+      <span class="note" data-t="addHint"></span>
+    </div>
+    <form id="quickForm" style="display:flex; gap:.5rem; flex-wrap:wrap">
+      <input id="quickAdd" class="shot" autocomplete="off" autocapitalize="words" enterkeyhint="done"
+             style="flex:1 1 12rem; min-width:0; font:inherit; color:var(--fg); background:var(--bg);
+                    border:1px solid var(--line); border-radius:11px; padding:.6rem .7rem">
+      <button type="submit" class="btn btn-primary shot" id="btnQuickAdd" data-t="btnAdd" style="flex:0 0 auto"></button>
+    </form>
+    <p class="note" data-t="addNote" style="margin:0"></p>
+    <details class="raw">
+      <summary data-t="pasteTitle"></summary>
+      <textarea id="pasteBox" rows="6" style="width:100%; margin-top:.6rem; font:inherit; color:var(--fg);
+        background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:.6rem"></textarea>
+      <div class="btn-row" style="margin-top:.6rem">
+        <button class="btn btn-sm btn-primary" id="btnPaste" data-t="btnPaste"></button>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="review" hidden>
+    <div class="eyebrow" id="reviewHead"></div>
+    <p class="note" data-t="reviewNote"></p>
+    <div id="cands" style="display:flex; flex-direction:column; gap:.7rem; margin-top:.7rem"></div>
+    <div class="btn-row" style="margin-top:.9rem">
+      <button class="btn btn-primary" id="btnAddCands" data-t="btnAddCands"></button>
+      <button class="btn" id="btnDropCands" data-t="btnDropCands"></button>
+    </div>
+  </section>
+
+  <section class="card" id="posBox" hidden>
+    <div class="eyebrow" data-t="posTitle"></div>
+    <p id="posWhere" style="margin:.35rem 0 .7rem; font-weight:600"></p>
+    <div class="btn-row">
+      <button class="btn btn-sm" id="btnGps" data-t="btnGps"></button>
+      <button class="btn btn-sm" id="btnUseStart" data-t="btnUseStart"></button>
+      <button class="btn btn-sm btn-primary" id="btnReorder" data-t="btnReorder"></button>
+    </div>
+    <div class="btn-row" style="margin-top:.6rem">
+      <button class="btn btn-sm" id="ordTime" aria-pressed="true" data-t="ordTime"></button>
+      <button class="btn btn-sm" id="ordNear" aria-pressed="false" data-t="ordNear"></button>
+    </div>
+    <p class="note" id="ordNote" style="margin:.5rem 0 0"></p>
+  </section>
+
+  <section class="leg" id="legBox" hidden>
+    <div class="leg-head">
+      <span class="leg-no" id="legNo"></span>
+      <span class="note" id="legRange"></span>
+    </div>
+    <div class="leg-bar" id="legBar"></div>
+    <button class="btn btn-maps shot" id="btnLegMaps"></button>
+    <button class="btn" id="btnLegDone"></button>
+    <p class="note" id="legNote" style="margin:0"></p>
+  </section>
+
+  <section>
+    <div class="list-head">
+      <div class="eyebrow" data-t="routeTitle"></div>
+      <button class="btn btn-sm" id="btnHideDone"></button>
+    </div>
+    <ul class="stops" id="stops"></ul>
+    <div class="empty" id="empty" hidden>
+      <div class="empty-letters"><span>A</span><span>B</span><span>C</span></div>
+      <strong data-t="emptyTitle"></strong>
+      <p class="note" style="margin:0; max-width:36ch" data-t="emptyText"></p>
+      <button class="btn btn-sm" id="btnEmptyManual" data-t="btnManual"></button>
+    </div>
+  </section>
+
+  <section class="card" id="routeBox" hidden>
+    <div class="btn-row">
+      <button class="btn btn-sm" id="btnSort" data-t="btnSort"></button>
+      <button class="btn btn-sm" id="btnManual" data-t="btnManual"></button>
+      <button class="btn btn-sm" id="btnCopy" data-t="btnCopy"></button>
+      <button class="btn btn-sm btn-danger" id="btnClear" data-t="btnClear"></button>
+    </div>
+    <p class="note" id="routeNote" style="margin:.7rem 0 0"></p>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow" data-t="setTitle"></div>
+    <div class="field" style="margin-top:.7rem"><label for="startAddr" data-t="startLabel"></label>
+      <input id="startAddr" autocomplete="off"></div>
+    <p class="note" style="margin:.35rem 0 .8rem" data-t="startNote"></p>
+
+    <div class="field"><label for="cityDef" data-t="cityLabel"></label>
+      <input id="cityDef" autocomplete="off"></div>
+    <p class="note" style="margin:.35rem 0 .9rem" data-t="cityNote"></p>
+
+    <div id="geoBox">
+      <div class="field"><label for="geoMode" data-t="geoModeLabel"></label>
+        <select id="geoMode">
+          <option value="plz" data-t="geoPlz"></option>
+          <option value="full" data-t="geoFull"></option>
+          <option value="off" data-t="geoOffOpt"></option>
+        </select></div>
+      <p class="note" id="geoNote" style="margin:.35rem 0 .6rem"></p>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="btnGeocode" data-t="btnGeocode"></button>
+        <span class="chip" id="geoChip" hidden></span>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:1rem"><label for="keepDays" data-t="keepLabel"></label>
+      <select id="keepDays">
+        <option value="1" data-t="keep1"></option>
+        <option value="7" data-t="keep7"></option>
+        <option value="30" data-t="keep30"></option>
+      </select></div>
+    <p class="note" style="margin:.35rem 0 .6rem" data-t="keepNote"></p>
+    <div class="btn-row">
+      <button class="btn btn-sm btn-danger" id="btnWipe" data-t="btnWipe"></button>
+    </div>
+  </section>
+
+  <details class="help">
+    <summary data-t="helpTitle"></summary>
+    <p data-t="help1"></p>
+    <p data-t="help2"></p>
+    <p data-t="help3"></p>
+    <p data-t="help4"></p>
+  </details>
+
+  <p class="note" id="storeNote"></p>
+</div>
+
+<script>
+"use strict";
+
+/* ===================== idiomas ===================== */
+var T = {
+  es: {
+    brandA:"Ruta del", brandB:"Día", dayAria:"Día de la ruta",
+    stops1:"parada", stopsN:"paradas", withTime:" · {n} con hora", allDoneTally:"día terminado",
+    addTitle:"Añadir paradas", addHint:"Calle y número. La hora, si la hay, al final.",
+    quickPh:"Hauptstr. 14 50823 9:30", btnAdd:"Añadir",
+    addNote:"Ejemplos: «Venloer Str. 231» · «Marktplatz 3 51063» · «Hauptstr. 14 50823 9:30». Si no escribes el código postal ni la ciudad, se pone sola la ciudad por defecto.",
+    pasteTitle:"Pegar una lista entera", btnPaste:"Leer la lista",
+    pasteNone:"De ese texto no he sacado ninguna dirección. Hace falta que cada una lleve su código postal.",
+    read1:"He sacado 1 parada", readN:"He sacado {n} paradas",
+    reviewNote:"Repasa antes de añadir. Corrige lo que esté mal leído y quita lo que no sea una parada.",
+    btnAddCands:"Añadir a la ruta", btnDropCands:"Descartar", candN:"Parada {n}",
+    fClient:"Cliente", fAddr:"Dirección", fTime:"Hora (vacío = sin hora)", fNotes:"Notas",
+    routeTitle:"La ruta", hideDone:"Ocultar las hechas", showAll:"Ver todas",
+    emptyTitle:"Todavía no hay paradas para este día",
+    emptyText:"Haz una foto de la hoja con las direcciones y las horas. Aparecerán aquí ordenadas: primero las citas con hora, y las que no tienen hora encajadas por el camino.",
+    legNo:"Tramo {i} de {n}", legOne:"Toda la ruta",
+    legRange:"paradas {a}–{b} · quedan {k}", legRangeOne:"paradas {a}–{b}",
+    legOpen:"Abrir tramo {i} en Google Maps", legOpenOne:"Abrir en Google Maps",
+    legDone:"Tramo hecho · cargar las siguientes {k}", legDoneLast:"Último tramo hecho · cerrar el día",
+    legNote:"Google Maps solo admite 10 puntos por enlace. Cada tramo arranca donde acabó el anterior.",
+    legNoteOne:"Caben todas las paradas en un solo enlace.",
+    allDoneTitle:"Día terminado", allDoneText:"Todas las paradas están hechas. Buen trabajo.",
+    btnSort:"Reordenar", btnManual:"Añadir parada a mano", btnCopy:"Copiar la lista",
+    btnClear:"Vaciar el día", btnClearArmed:"Pulsa otra vez para vaciar",
+    setTitle:"Ajustes",
+    startLabel:"Punto de salida", startPh:"Ej.: Hauptstraße 12, 50667 Köln",
+    startNote:"Tu base o donde arrancas. Se usa para decidir por dónde empezar.",
+    cityLabel:"Ciudad por defecto", cityPh:"Köln",
+    cityNote:"Se añade sola cuando no la escribes, para no repetirla veinte veces. Déjalo vacío si trabajas en varias ciudades.",
+    addrOnlyLabel:"Escanear solo la dirección y la hora",
+    addrOnlyNote:"Marcado, de la foto no se saca el nombre del cliente, ni el teléfono, ni el número de pedido: ni se leen, ni se enseñan, ni se guardan.",
+    geoModeLabel:"Qué se consulta en internet para ordenar",
+    geoPlz:"Solo el código postal y la ciudad", geoFull:"La dirección completa",
+    geoOffOpt:"Nada: ordenar solo por el número del código postal",
+    geoNotePlz:"Se consulta «50667 Köln», un distrito entero. No sale del móvil la dirección de ningún cliente, y con 80 clientes son 5 o 6 consultas en vez de 80.",
+    geoNoteFull:"Se envía la dirección completa del cliente a OpenStreetMap. Ordena más fino, pero es un dato de cliente saliendo a un servicio de fuera.",
+    geoNoteOff:"No se consulta nada. Las paradas sin hora se ordenan por el número del código postal, que es más tosco, y «por cercanía» no funciona.",
+    keepLabel:"Borrar los días guardados al cabo de",
+    keep1:"1 día", keep7:"7 días", keep30:"30 días",
+    keepNote:"Al abrir la app se borran solos los días más viejos que eso.",
+    btnWipe:"Borrar ahora todo lo guardado", wipeArmed:"Pulsa otra vez para borrarlo todo", tWiped:"Borrado todo",
+    btnGeocode:"Situar las paradas ahora", geoing:"Situando {i} de {n}…",
+    geoDone:"{n} situadas", geoNone:"No se ha podido situar ninguna", geoOff:"Desactivado",
+    cNoGeo:"sin situar", cNoPlz:"sin código postal", cDone:"hecha", cShaky:"mira bien esta dirección",
+    noTime:"sin hora", noAddr:"(sin dirección)",
+    aDone:"Hecha", aUndo:"Deshacer", aNav:"Navegar", aEdit:"Editar", aUp:"Subir", aDown:"Bajar", aDel:"Borrar parada",
+    aHere:"Estoy aquí",
+    posTitle:"Dónde estás ahora",
+    posNone:"Sin posición. Pon el punto de salida o pulsa «Usar mi ubicación».",
+    posStart:"En el punto de salida", posGps:"En tu ubicación del GPS", posStop:"En la parada {a}",
+    btnGps:"Usar mi ubicación", btnUseStart:"Volver al punto de salida", btnReorder:"Reordenar desde aquí",
+    gpsWait:"Buscando el GPS…", gpsOk:"Ubicación cogida",
+    gpsNo:"No me ha dado la ubicación. Mira que el GPS esté encendido y que la app tenga permiso.",
+    gpsNone:"Este navegador no tiene GPS disponible.",
+    ordTitle:"Cómo ordenar", ordTime:"Por hora", ordNear:"Por cercanía",
+    ordTimeNote:"Las citas con hora mandan; las que no tienen hora se encajan por el camino.",
+    ordNearNote:"Siempre la más cercana a donde estás, luego la más cercana a ésa. No mira las horas.",
+    sheetNew:"Nueva parada", sheetEdit:"Editar parada", save:"Guardar", cancel:"Cancelar",
+    nOrderGeo:"Ordenado por hora, y las paradas sin hora encajadas por distancia real.",
+    nOrderPlz:"Ordenado por hora, y las paradas sin hora encajadas por código postal.",
+    nOrderNear:"Ordenado por cercanía desde donde estás: siempre la siguiente más próxima.",
+    nManual:"Orden puesto a mano. No lo toco hasta que pulses «Reordenar».",
+    nNoOrigin:"No sé desde dónde medir, así que no he tocado el orden. Pon el punto de salida o pulsa «Usar mi ubicación».",
+    nNeedGeo:"Para ordenar por cercanía hacen falta coordenadas: deja marcado «Ordenar por distancia real».",
+    tReordered:"Reordenado desde donde estás", tHere:"Ahora estás en {a}",
+    nNoGeo1:"1 parada no se ha podido situar y queda al final.",
+    nNoGeoN:"{n} paradas no se han podido situar y quedan al final.",
+    nNoStart:"Sin punto de salida: la ruta empieza en la primera parada.",
+    tAdded1:"1 parada añadida", tAddedN:"{n} paradas añadidas", tAddedOne:"Añadida como {a}", tCopied:"Lista copiada",
+    tCleared:"Día vaciado", tNeedAddr:"Pon al menos una dirección.", tNothing:"No hay nada marcado para añadir.",
+    tNoCopy:"Este navegador no deja copiar. Selecciona el texto a mano.",
+    tLegDone:"Tramo marcado como hecho", tSaved:"Guardado",
+    helpTitle:"Cómo funciona",
+    help1:"No hay cámara ni fotos: escribes la dirección, o pegas la lista si ya la tienes en texto. Todo queda en este teléfono, sin cuentas ni servidor.",
+    help2:"Las citas con hora van en el orden de su hora: ésas no se mueven. Las que no tienen hora se meten en el hueco donde menos desvío añaden. No cuenta el tráfico, así que una cita apretada puede seguir quedándote justa.",
+    help3:"Google Maps admite 10 puntos por enlace, así que con 80 clientes la ruta se parte en tramos de 9 paradas. Haces un tramo, pulsas «Tramo hecho» y se carga el siguiente, que arranca en la última parada del anterior.",
+    help4:"De lo que escribes solo se guarda la dirección y la hora. Los días viejos se borran solos, y «Borrar ahora todo lo guardado» deja el móvil limpio de golpe.",
+    inClaude:"Esta es la versión que corre dentro de Claude: aquí el GPS está bloqueado y no se pueden consultar coordenadas, así que ordena por código postal. Para «usar mi ubicación» hace falta la versión subida a internet.",
+    sLocal:"Todo se guarda solo en este teléfono. No hay cuentas ni servidor.",
+    sOffline:"Sin internet: puedes usar la lista y Google Maps, pero no leer fotos nuevas hasta que vuelva."
+  },
+  de: {
+    brandA:"Tages", brandB:"route", dayAria:"Tag der Tour",
+    stops1:"Stopp", stopsN:"Stopps", withTime:" · {n} mit Uhrzeit", allDoneTally:"Tag fertig",
+    addTitle:"Stopps hinzufügen", addHint:"Straße und Hausnummer. Die Uhrzeit, falls vorhanden, ans Ende.",
+    quickPh:"Hauptstr. 14 50823 9:30", btnAdd:"Hinzufügen",
+    addNote:"Beispiele: «Venloer Str. 231» · «Marktplatz 3 51063» · «Hauptstr. 14 50823 9:30». Ohne Postleitzahl und Ort wird der Standardort automatisch ergänzt.",
+    pasteTitle:"Ganze Liste einfügen", btnPaste:"Liste einlesen",
+    pasteNone:"Aus diesem Text habe ich keine Adresse herausbekommen. Jede braucht ihre Postleitzahl.",
+    read1:"1 Stopp herausgelesen", readN:"{n} Stopps herausgelesen",
+    reviewNote:"Prüf das, bevor du es übernimmst. Korrigier, was falsch erkannt wurde, und entferne, was kein Stopp ist.",
+    btnAddCands:"Zur Route hinzufügen", btnDropCands:"Verwerfen", candN:"Stopp {n}",
+    fClient:"Kunde", fAddr:"Adresse", fTime:"Uhrzeit (leer = ohne Uhrzeit)", fNotes:"Notizen",
+    routeTitle:"Die Route", hideDone:"Erledigte ausblenden", showAll:"Alle anzeigen",
+    emptyTitle:"Für diesen Tag gibt es noch keine Stopps",
+    emptyText:"Fotografier den Zettel mit den Adressen und Uhrzeiten. Sie erscheinen hier sortiert: zuerst die Termine mit Uhrzeit, die ohne Uhrzeit werden unterwegs eingefügt.",
+    legNo:"Abschnitt {i} von {n}", legOne:"Ganze Route",
+    legRange:"Stopps {a}–{b} · noch {k} offen", legRangeOne:"Stopps {a}–{b}",
+    legOpen:"Abschnitt {i} in Google Maps öffnen", legOpenOne:"In Google Maps öffnen",
+    legDone:"Abschnitt erledigt · nächste {k} laden", legDoneLast:"Letzter Abschnitt erledigt · Tag abschließen",
+    legNote:"Google Maps nimmt nur 10 Punkte pro Link. Jeder Abschnitt fängt dort an, wo der vorige aufgehört hat.",
+    legNoteOne:"Alle Stopps passen in einen einzigen Link.",
+    allDoneTitle:"Tag fertig", allDoneText:"Alle Stopps sind erledigt. Gute Arbeit.",
+    btnSort:"Neu sortieren", btnManual:"Stopp von Hand eintragen", btnCopy:"Liste kopieren",
+    btnClear:"Tag leeren", btnClearArmed:"Nochmal tippen zum Leeren",
+    setTitle:"Einstellungen",
+    startLabel:"Startpunkt", startPh:"z. B. Hauptstraße 12, 50667 Köln",
+    startNote:"Dein Lager oder wo du losfährst. Danach richtet sich, wo die Route anfängt.",
+    cityLabel:"Standardort", cityPh:"Köln",
+    cityNote:"Wird automatisch ergänzt, damit du ihn nicht zwanzigmal tippst. Leer lassen, wenn du in mehreren Städten fährst.",
+    addrOnlyLabel:"Nur Adresse und Uhrzeit scannen",
+    addrOnlyNote:"Mit Haken werden Kundenname, Telefonnummer und Auftragsnummer nicht aus dem Foto gelesen, nicht angezeigt und nicht gespeichert.",
+    geoModeLabel:"Was zum Sortieren online abgefragt wird",
+    geoPlz:"Nur Postleitzahl und Ort", geoFull:"Die vollständige Adresse",
+    geoOffOpt:"Nichts: nur nach Postleitzahl sortieren",
+    geoNoteOff:"Es wird nichts abgefragt. Stopps ohne Uhrzeit werden nach der Postleitzahl sortiert, das ist gröber, und «nach Nähe» geht nicht.",
+    geoNotePlz:"Abgefragt wird «50667 Köln», ein ganzer Bezirk. Keine Kundenadresse verlässt das Handy, und bei 80 Kunden sind es 5 bis 6 Abfragen statt 80.",
+    geoNoteFull:"Die vollständige Kundenadresse geht an OpenStreetMap. Sortiert genauer, ist aber ein Kundendatum bei einem fremden Dienst.",
+    keepLabel:"Gespeicherte Tage löschen nach",
+    keep1:"1 Tag", keep7:"7 Tagen", keep30:"30 Tagen",
+    keepNote:"Beim Öffnen der App werden ältere Tage von selbst gelöscht.",
+    btnWipe:"Jetzt alles Gespeicherte löschen", wipeArmed:"Nochmal tippen zum Löschen", tWiped:"Alles gelöscht",
+    btnGeocode:"Stopps jetzt verorten", geoing:"Verorte {i} von {n}…",
+    geoDone:"{n} verortet", geoNone:"Keiner konnte verortet werden", geoOff:"Aus",
+    cNoGeo:"nicht verortet", cNoPlz:"ohne PLZ", cDone:"erledigt", cShaky:"diese Adresse genau prüfen",
+    noTime:"ohne Uhrzeit", noAddr:"(ohne Adresse)",
+    aDone:"Erledigt", aUndo:"Rückgängig", aNav:"Navigieren", aEdit:"Bearbeiten", aUp:"Nach oben", aDown:"Nach unten", aDel:"Stopp löschen",
+    aHere:"Ich bin hier",
+    posTitle:"Wo du gerade bist",
+    posNone:"Keine Position. Trag den Startpunkt ein oder tipp auf «Meinen Standort nutzen».",
+    posStart:"Am Startpunkt", posGps:"An deinem GPS-Standort", posStop:"Bei Stopp {a}",
+    btnGps:"Meinen Standort nutzen", btnUseStart:"Zurück zum Startpunkt", btnReorder:"Von hier aus neu sortieren",
+    gpsWait:"GPS wird gesucht…", gpsOk:"Standort übernommen",
+    gpsNo:"Ich habe keinen Standort bekommen. Prüf, ob GPS an ist und die App die Erlaubnis hat.",
+    gpsNone:"Dieser Browser hat kein GPS.",
+    ordTitle:"Sortierung", ordTime:"Nach Uhrzeit", ordNear:"Nach Nähe",
+    ordTimeNote:"Termine mit Uhrzeit haben Vorrang; die ohne werden unterwegs eingefügt.",
+    ordNearNote:"Immer der nächstgelegene von deinem Standort, dann der nächste dazu. Uhrzeiten zählen nicht.",
+    sheetNew:"Neuer Stopp", sheetEdit:"Stopp bearbeiten", save:"Speichern", cancel:"Abbrechen",
+    nOrderGeo:"Sortiert nach Uhrzeit; die Stopps ohne Uhrzeit nach echter Entfernung eingefügt.",
+    nOrderPlz:"Sortiert nach Uhrzeit; die Stopps ohne Uhrzeit nach Postleitzahl eingefügt.",
+    nOrderNear:"Nach Nähe von deinem Standort sortiert: immer der nächstgelegene zuerst.",
+    nManual:"Reihenfolge von Hand gesetzt. Ich fasse sie nicht an, bis du «Neu sortieren» drückst.",
+    nNoOrigin:"Ich weiß nicht, von wo aus ich messen soll, also habe ich nichts verändert. Trag den Startpunkt ein oder tipp auf «Meinen Standort nutzen».",
+    nNeedGeo:"Für die Sortierung nach Nähe braucht es Koordinaten: lass «Nach echter Entfernung sortieren» angehakt.",
+    tReordered:"Von deinem Standort aus neu sortiert", tHere:"Du bist jetzt bei {a}",
+    nNoGeo1:"1 Stopp konnte nicht eingeordnet werden und steht am Ende.",
+    nNoGeoN:"{n} Stopps konnten nicht eingeordnet werden und stehen am Ende.",
+    nNoStart:"Kein Startpunkt: die Route beginnt beim ersten Stopp.",
+    tAdded1:"1 Stopp hinzugefügt", tAddedN:"{n} Stopps hinzugefügt", tAddedOne:"Als {a} hinzugefügt", tCopied:"Liste kopiert",
+    tCleared:"Tag geleert", tNeedAddr:"Trag mindestens eine Adresse ein.", tNothing:"Nichts zum Hinzufügen markiert.",
+    tNoCopy:"Dieser Browser lässt kein Kopieren zu. Markier den Text von Hand.",
+    tLegDone:"Abschnitt als erledigt markiert", tSaved:"Gespeichert",
+    helpTitle:"Wie es funktioniert",
+    help1:"Keine Kamera, keine Fotos: du tippst die Adresse ein oder fügst die Liste ein, wenn du sie schon als Text hast. Alles bleibt auf diesem Handy, ohne Konto und ohne Server.",
+    help2:"Termine mit Uhrzeit stehen in der Reihenfolge ihrer Uhrzeit, die werden nicht verschoben. Die ohne Uhrzeit kommen in die Lücke mit dem kleinsten Umweg. Verkehr zählt nicht mit, ein knapper Termin kann also knapp bleiben.",
+    help3:"Google Maps nimmt 10 Punkte pro Link, bei 80 Kunden wird die Route also in Abschnitte von 9 Stopps geteilt. Du fährst einen Abschnitt, tippst «Abschnitt erledigt», und der nächste wird geladen.",
+    help4:"Von dem, was du eintippst, wird nur Adresse und Uhrzeit gespeichert. Alte Tage werden von selbst gelöscht, und «Jetzt alles Gespeicherte löschen» räumt das Handy auf einen Schlag leer.",
+    inClaude:"Das ist die Version, die in Claude läuft: hier ist GPS gesperrt und Koordinaten lassen sich nicht abfragen, sortiert wird also nach Postleitzahl. Für «Meinen Standort nutzen» braucht es die online gestellte Version.",
+    sLocal:"Alles wird nur auf diesem Handy gespeichert. Keine Konten, kein Server.",
+    sOffline:"Kein Internet: Liste und Google Maps gehen, neue Fotos lesen erst wieder mit Verbindung."
+  }
+};
+var LANG = "es";
+function t(key, vars){
+  var s = (T[LANG] && T[LANG][key]) || T.es[key] || key;
+  if (vars) for (var k in vars) s = s.split("{" + k + "}").join(vars[k]);
+  return s;
+}
+
+/* ===================== estado ===================== */
+var S = { day: todayISO(), stops: [], manual: false };
+var CFG = { startAddr:"", startLat:null, startLon:null, lang:"es", hideDone:false, city:"",
+            geoMode:"plz", orderMode:"time", addressOnly:true, keepDays:7 };
+/* Dónde está AHORA: del GPS, o la parada que haya marcado como «estoy aquí».
+   Es distinto del punto de salida, que es su base y no cambia durante el día. */
+var POS = null;
+var cands = [];
+var geoCache = {};
+
+/* ===================== utilidades ===================== */
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function uid(){ return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function el(id){ return document.getElementById(id); }
+function num(v){
+  if (v === null || v === undefined || v === "") return null;   /* Number(null) es 0, no vale */
+  var n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+function geoOk(o){
+  if (!o) return false;
+  var a = num(o.lat), b = num(o.lon);
+  return a !== null && b !== null && a >= -90 && a <= 90 && b >= -180 && b <= 180 && !(a === 0 && b === 0);
+}
+function plzOf(o){
+  if (!o || !o.address) return null;
+  var m = String(o.address).match(/\b(\d{4,5})\s+[A-Za-zÄÖÜäöüßÁÉÍÓÚÑáéíóúñ]/);
+  return m ? parseInt(m[1], 10) : null;
+}
+function normTime(x){
+  if (x === null || x === undefined || x === "") return null;
+  var m = String(x).trim().match(/^(\d{1,2})\s*[:.hH]?\s*(\d{2})?$/);
+  if (!m) return null;
+  var h = parseInt(m[1],10), mi = m[2] ? parseInt(m[2],10) : 0;
+  if (!(h >= 0 && h <= 23) || !(mi >= 0 && mi <= 59)) return null;
+  return String(h).padStart(2,"0") + ":" + String(mi).padStart(2,"0");
+}
+function letter(i){
+  var s = "";
+  i = i + 1;
+  while (i > 0){ var r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
+function toast(msg){
+  var n = document.createElement("div");
+  n.className = "toast"; n.textContent = msg; n.setAttribute("role","status");
+  document.body.appendChild(n);
+  setTimeout(function(){ n.remove(); }, 3200);
+}
+
+/* ===================== orden ===================== */
+function haversine(a, b){
+  var R = 6371, r = Math.PI/180;
+  var dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  var h = Math.sin(dLat/2)*Math.sin(dLat/2)
+        + Math.cos(a.lat*r) * Math.cos(b.lat*r) * Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+/* Dos maneras de medir cercanía: coordenadas reales, o el código postal
+   como aproximación (no sale ningún dato del teléfono). */
+function metricMode(){
+  if (CFG.geoMode === "off") return "plz";
+  return S.stops.filter(geoOk).length >= 1 ? "geo" : "plz";
+}
+function streetOf(a){
+  return String(a || "").split(",")[0].replace(/\s*\d+\s*[a-zA-Z]?\s*$/, "").trim().toLowerCase();
+}
+function makeMeasure(mode){
+  if (mode === "geo") return function(a,b){ return (geoOk(a) && geoOk(b)) ? haversine(a,b) : null; };
+  return function(a,b){
+    var pa = plzOf(a), pb = plzOf(b);
+    return (pa !== null && pb !== null) ? Math.abs(pa - pb) : null;
+  };
+}
+function makePlaceable(mode){
+  if (mode === "geo") return geoOk;
+  return function(s){ return plzOf(s) !== null; };
+}
+function orderStops(stops, start, measure, placeable){
+  var timed = stops.filter(function(s){ return !!s.time; })
+                   .sort(function(a,b){ return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+  var free = stops.filter(function(s){ return !s.time; });
+  var ok = free.filter(placeable);
+  var no = free.filter(function(s){ return !placeable(s); });
+  var origin = (start && placeable(start)) ? start : null;
+  var route = timed.slice();
+
+  if (route.length === 0){
+    var pool = ok.slice(), cur = origin;
+    while (pool.length){
+      var bi = 0;
+      if (cur){
+        var bd = Infinity;
+        for (var k = 0; k < pool.length; k++){
+          var d = measure(cur, pool[k]);
+          if (d !== null && d < bd){ bd = d; bi = k; }
+        }
+      }
+      route.push(pool.splice(bi,1)[0]);
+      cur = route[route.length-1];
+    }
+  } else {
+    for (var f = 0; f < ok.length; f++){
+      var stop = ok[f], best = route.length, bestCost = Infinity;
+      for (var i = 0; i <= route.length; i++){
+        var prev = i === 0 ? origin : route[i-1];
+        var next = i < route.length ? route[i] : null;
+        var dps = prev ? measure(prev, stop) : null;
+        var dsn = next ? measure(stop, next) : null;
+        var dpn = (prev && next) ? measure(prev, next) : null;
+        var cost;
+        if (dps !== null && dsn !== null && dpn !== null) cost = dps + dsn - dpn;
+        else if (dps !== null) cost = dps;
+        else if (dsn !== null) cost = dsn;
+        else cost = Infinity;
+        if (cost < bestCost - 1e-9){ bestCost = cost; best = i; }
+      }
+      route.splice(best, 0, stop);
+    }
+  }
+  return route.concat(no);
+}
+/* Desde dónde se mide: primero dónde está ahora, y si no, su base. */
+function originPoint(){
+  if (geoOk(POS)) return POS;
+  if (geoOk({lat:CFG.startLat, lon:CFG.startLon}))
+    return { address:CFG.startAddr, lat:CFG.startLat, lon:CFG.startLon };
+  if (CFG.startAddr) return { address:CFG.startAddr };
+  return null;
+}
+/* Siempre la más cercana a donde estás, luego la más cercana a ésa.
+   Sin un punto desde el que medir devuelve null y no se toca nada. */
+function orderNearest(stops, origin, measure, placeable){
+  if (!origin || !placeable(origin)) return null;
+  var pool = stops.filter(placeable);
+  var rest = stops.filter(function(s){ return !placeable(s); });
+  var out = [], cur = origin;
+  while (pool.length){
+    var bi = -1, bd = Infinity;
+    for (var i = 0; i < pool.length; i++){
+      var d = measure(cur, pool[i]);
+      if (d === null) continue;
+      if (d < bd - 1e-9){ bd = d; bi = i; }
+      else if (bi >= 0 && Math.abs(d - bd) <= 1e-9 &&
+               streetOf(pool[i].address) === streetOf(cur.address) &&
+               streetOf(pool[bi].address) !== streetOf(cur.address)){
+        /* A igual distancia (pasa cuando se usa el centro del código postal),
+           seguir en la misma calle antes que cambiar de calle. */
+        bd = d; bi = i;
+      }
+    }
+    if (bi < 0) break;
+    cur = pool[bi];
+    out.push(cur);
+    pool.splice(bi, 1);
+  }
+  return out.concat(pool, rest);
+}
+var lastOrder = "";
+/* force=true sólo desde los botones de reordenar: si ha puesto el orden
+   a mano, nada más se lo deshace. */
+function resort(force){
+  if (S.manual && !force) return;
+  var mode = metricMode();
+  var measure = makeMeasure(mode), placeable = makePlaceable(mode);
+  var origin = originPoint();
+  var done = S.stops.filter(function(s){ return s.done; });
+  var live = S.stops.filter(function(s){ return !s.done; });
+  var out;
+
+  if (CFG.orderMode === "near"){
+    if (mode !== "geo"){ lastOrder = "needGeo"; return; }
+    out = orderNearest(live, origin, measure, placeable);
+    if (!out){ lastOrder = "noOrigin"; return; }
+    lastOrder = "near";
+  } else {
+    if (!origin || !placeable(origin)){
+      out = orderStops(live, null, measure, placeable);
+      lastOrder = live.some(function(s){ return !s.time; }) ? "noOrigin" : (mode === "geo" ? "geo" : "plz");
+    } else {
+      out = orderStops(live, origin, measure, placeable);
+      lastOrder = (mode === "geo") ? "geo" : "plz";
+    }
+  }
+  S.manual = false;
+  S.stops = done.concat(out);
+}
+
+/* ===================== tramos y Google Maps ===================== */
+function legPlan(){
+  var legs = [], origin = CFG.startAddr || null, i = 0, seq = [];
+  S.stops.forEach(function(s, idx){ if (s.address) seq.push({ stop: s, idx: idx }); });
+  while (i < seq.length){
+    var cap = origin ? 9 : 10;
+    var items = seq.slice(i, i + cap);
+    legs.push({ origin: origin, items: items,
+      points: (origin ? [origin] : []).concat(items.map(function(e){ return e.stop.address; })) });
+    i += items.length;
+    origin = items[items.length - 1].stop.address;
+  }
+  return legs;
+}
+function currentLegIndex(legs){
+  for (var i = 0; i < legs.length; i++)
+    for (var j = 0; j < legs[i].items.length; j++)
+      if (!legs[i].items[j].stop.done) return i;
+  return -1;
+}
+function mapsUrl(points){
+  if (!points.length) return null;
+  var u = "https://www.google.com/maps/dir/?api=1&travelmode=driving";
+  var pts = points.slice(), dest = pts.pop();
+  if (pts.length) u += "&origin=" + encodeURIComponent(pts.shift());
+  u += "&destination=" + encodeURIComponent(dest);
+  if (pts.length) u += "&waypoints=" + pts.map(encodeURIComponent).join("%7C");
+  return u;
+}
+function openMaps(points){
+  var url = mapsUrl(points);
+  if (!url) return;
+  var a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ===================== guardado (solo este teléfono) ===================== */
+function lsKey(day){ return "ruta-equipo-v1:" + day; }
+function readLocal(day){
+  try {
+    var o = JSON.parse(localStorage.getItem(lsKey(day)) || "null");
+    return (o && Array.isArray(o.stops)) ? o : null;
+  } catch(e){ return null; }
+}
+function cleanStop(s){
+  return { id: s.id, name: s.name || "", address: s.address || "", time: s.time || null,
+           notes: s.notes || "", lat: num(s.lat), lon: num(s.lon), done: !!s.done, manual: !!s.manual };
+}
+function persist(){
+  try { localStorage.setItem(lsKey(S.day), JSON.stringify({ stops: S.stops.map(cleanStop), updatedAt: Date.now() })); } catch(e){}
+}
+function persistCfg(){
+  try { localStorage.setItem("ruta-equipo-v1:cfg", JSON.stringify(CFG)); } catch(e){}
+}
+function readCfg(){
+  try {
+    var o = JSON.parse(localStorage.getItem("ruta-equipo-v1:cfg") || "null");
+    if (!o || typeof o !== "object") return null;
+    return { startAddr:String(o.startAddr||""), startLat:num(o.startLat), startLon:num(o.startLon),
+             lang:(o.lang === "de" ? "de" : "es"), hideDone:!!o.hideDone,
+             city:String(o.city || ""),
+             geoMode:["plz","full","off"].indexOf(o.geoMode) >= 0 ? o.geoMode : "plz",
+             orderMode:o.orderMode === "near" ? "near" : "time",
+             addressOnly:o.addressOnly !== false,
+             keepDays:[1,7,30].indexOf(Number(o.keepDays)) >= 0 ? Number(o.keepDays) : 7 };
+  } catch(e){ return null; }
+}
+var PREFIX = "ruta-equipo-v1:";
+/* Los días viejos se borran solos: no hace falta guardar direcciones de
+   clientes de hace un mes. */
+function pruneOldDays(){
+  var d = new Date(Date.now() - (CFG.keepDays || 7) * 86400000);
+  var cut = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  try {
+    for (var i = localStorage.length - 1; i >= 0; i--){
+      var k = localStorage.key(i);
+      if (!k || k.indexOf(PREFIX) !== 0) continue;
+      var rest = k.slice(PREFIX.length);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rest) && rest < cut) localStorage.removeItem(k);
+    }
+  } catch(e){}
+}
+function wipeAll(){
+  try {
+    for (var i = localStorage.length - 1; i >= 0; i--){
+      var k = localStorage.key(i);
+      if (k && k.indexOf(PREFIX) === 0) localStorage.removeItem(k);
+    }
+  } catch(e){}
+  geoCache = {};
+  S.stops = []; S.manual = false; POS = null;
+  CFG.startAddr = ""; CFG.startLat = null; CFG.startLon = null;
+  el("startAddr").value = "";
+  persistCfg();
+  render();
+}
+function loadGeoCache(){
+  try { geoCache = JSON.parse(localStorage.getItem("ruta-equipo-v1:geo") || "{}") || {}; } catch(e){ geoCache = {}; }
+}
+function saveGeoCache(){
+  try { localStorage.setItem("ruta-equipo-v1:geo", JSON.stringify(geoCache)); } catch(e){}
+}
+function openDay(day){
+  S.day = day;
+  el("day").value = day;
+  var body = readLocal(day);
+  var arr = (body && Array.isArray(body.stops)) ? body.stops : [];
+  S.stops = arr.map(function(s){
+    return cleanStop({ id:(s && s.id) ? String(s.id) : uid(), name:s && s.name, address:s && s.address,
+      time:normTime(s && s.time), notes:s && s.notes, lat:s && s.lat, lon:s && s.lon,
+      done:s && s.done, manual:s && s.manual });
+  }).filter(function(s){ return s.address || s.name; });
+  render();
+}
+
+
+/* --- analizar el texto leído --- */
+var RE_PLZ    = /\b(\d{4,5})\s+([A-Za-zÄÖÜäöüßÁÉÍÓÚÑáéíóúñ][A-Za-zÄÖÜäöüßÁÉÍÓÚÑáéíóúñ'.\- ]{1,40})/;
+var RE_STREET = /^(.*[A-Za-zÄÖÜäöüßÁÉÍÓÚÑáéíóúñ.])[\s,]+(\d{1,4}\s*[a-zA-Z]?)\s*$/;
+var RE_TIME   = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/;
+var RE_TIME_H = /\b([01]?\d|2[0-3])\s*(?:Uhr|h)\b/i;
+var RE_RANGE  = /\b(\d{1,2}(?:[:.]\d{2})?)\s*(?:-|–|bis|a)\s*(\d{1,2}(?:[:.]\d{2})?)\s*(?:Uhr|h)?\b/i;
+var RE_PHONE  = /(?:\+?\d[\d\s/().-]{7,})/;
+
+function findTime(text){
+  var m = text.match(RE_TIME);
+  if (m) return normTime(m[1] + ":" + m[2]);
+  m = text.match(RE_RANGE);
+  if (m) return normTime(m[1].replace(".", ":"));
+  m = text.match(RE_TIME_H);
+  if (m) return normTime(m[1] + ":00");
+  return null;
+}
+function digitsIn(s){ return (String(s).match(/\d/g) || []).length; }
+function lettersIn(s){ return (String(s).match(/[A-Za-zÄÖÜäöüßÁÉÍÓÚÑáéíóúñ]/g) || []).length; }
+/* Un teléfono se busca línea a línea: sobre el texto entero, el número de
+   portal pegado al código postal se colaba como si fuese un teléfono. */
+function findPhone(lines){
+  for (var i = 0; i < lines.length; i++){
+    var ln = lines[i].trim();
+    if (digitsIn(ln) < 9) continue;
+    if (/^(tel|telefon|tfno|m[oó]vil|mobil|handy|fax)\b/i.test(ln)) return ln;
+    if (/(^|\s)(\+\d{1,3}|0\d{2,4})[\s/().-]?\d{3}/.test(ln)) return ln;
+  }
+  return null;
+}
+function stripLeadingTime(s){
+  return String(s).replace(/^\s*(?:\d{1,2}[:.]\d{2}|\d{1,2})\s*(?:Uhr|h)?\s*[-–,:]?\s+/i, "").trim();
+}
+function looksLikeName(line){
+  if (!line || line.length < 3) return false;
+  if (RE_PLZ.test(line) || RE_STREET.test(line)) return false;
+  if (isDetailLine(line)) return false;
+  return lettersIn(line) >= Math.max(3, line.length * 0.5);
+}
+function buildRecord(buf){
+  var lines = buf.filter(function(l){ return l.length > 0; });
+  if (!lines.length) return null;
+
+  var plzIdx = -1, i;
+  for (i = lines.length - 1; i >= 0; i--){ if (RE_PLZ.test(lines[i])){ plzIdx = i; break; } }
+  if (plzIdx < 0) return null;
+
+  var plzLine = lines[plzIdx].trim();
+  var cut = plzLine.search(RE_PLZ);
+  var plzPart = plzLine.slice(cut).trim();
+  var before = plzLine.slice(0, cut).replace(/[,;\s]+$/, "").trim();
+  var address = "", name = "", streetIdx = -1, shaky = false;
+
+  if (before){
+    /* Todo en una línea: "09:15 Hotel X, Calle Y 7, 50668 Köln" */
+    var head = stripLeadingTime(before);
+    var parts = head.split(/\s*,\s*/).filter(Boolean);
+    var sp = -1;
+    for (i = parts.length - 1; i >= 0; i--){ if (RE_STREET.test(parts[i])){ sp = i; break; } }
+    if (sp >= 0){
+      name = parts.slice(0, sp).join(", ").trim();
+      address = parts.slice(sp).join(", ") + ", " + plzPart;
+    } else {
+      shaky = true;
+      address = head + ", " + plzPart;
+    }
+  } else {
+    for (i = plzIdx - 1; i >= 0; i--){ if (RE_STREET.test(lines[i])){ streetIdx = i; break; } }
+    if (streetIdx < 0){
+      /* El lector pudo estropear el número ("Calle Mayor l4"): antes que perder
+         el cliente entero, cogemos la línea de encima y la marcamos para revisar. */
+      for (i = plzIdx - 1; i >= 0; i--){
+        var cand = lines[i].trim();
+        if (isDetailLine(cand) || lettersIn(cand) < 3) continue;
+        streetIdx = i; shaky = true; break;
+      }
+    }
+    if (streetIdx < 0) return null;
+    address = lines[streetIdx].trim() + ", " + plzLine;
+  }
+
+  var joined = lines.join(" ");
+  var time = findTime(joined);
+
+  /* Modo «solo la dirección»: ni el nombre del cliente, ni el teléfono, ni el
+     número de pedido salen de la foto. Ni se leen, ni se enseñan, ni se guardan. */
+  var notes = [];
+  if (!CFG.addressOnly){
+    if (!name){
+      for (i = 0; i < lines.length; i++){
+        if (i === plzIdx || i === streetIdx) continue;
+        if (looksLikeName(lines[i])){ name = lines[i].trim(); break; }
+      }
+    }
+    var ph = findPhone(lines);
+    if (ph) notes.push(ph);
+    var rg = joined.match(RE_RANGE);
+    if (rg) notes.push(rg[0].trim());
+    for (i = 0; i < lines.length; i++){
+      var ln = lines[i].trim();
+      if (i === plzIdx || i === streetIdx || ln === name) continue;
+      if (ln.length <= 3) continue;                                /* números de línea sueltos */
+      if (findTime(ln) && ln.length < 15) continue;                /* la hora ya va en su campo */
+      if (notes.length >= 3) break;
+      if (notes.join(" ").indexOf(ln) < 0) notes.push(ln);
+    }
+  } else {
+    name = "";
+  }
+
+  return { id: uid(), name: name, address: address.replace(/\s{2,}/g, " ").replace(/^,\s*/, ""),
+           time: time, notes: notes.join(" · ").slice(0, 160), shaky: shaky,
+           lat: null, lon: null, done: false, manual: false, keep: true };
+}
+/* Una línea que viene DETRÁS de la dirección y claramente pertenece a esa
+   parada: la hora, un teléfono, un número de pedido, los bultos. */
+function isDetailLine(line){
+  if (!line) return false;
+  if (RE_PLZ.test(line) || RE_STREET.test(line)) return false;
+  if (findTime(line)) return true;
+  if (digitsIn(line) >= 9) return true;
+  if (/^[\d\s.\-#/]{1,12}$/.test(line)) return true;
+  if (/^(tel|telefon|tfno|movil|móvil|mobil|handy|fax|auftrag|bestellung|nr|kunde|kd|pedido|cliente)\b/i.test(line)) return true;
+  if (/\b\d+\s*(colli|kolli|paket|pakete|stk|stück|bultos|cajas)\b/i.test(line)) return true;
+  return false;
+}
+function parseSheet(raw){
+  var lines = raw.split(/\r?\n/).map(function(l){ return l.replace(/[ \t]+/g, " ").trim(); });
+  var out = [], buf = [], pending = false;
+  function flush(){
+    var r = buildRecord(buf);
+    if (r) out.push(r);
+    buf = []; pending = false;
+  }
+  for (var i = 0; i < lines.length; i++){
+    var line = lines[i];
+    /* Una línea en blanco separa bloques: cierra la parada en curso y tira
+       lo que hubiera suelto (cabeceras del tipo «Tourenliste / Fahrer»). */
+    if (!line){
+      if (pending) flush(); else buf = [];
+      continue;
+    }
+    /* Con la dirección ya cerrada, seguimos recogiendo detalles de esa misma
+       parada (hora, teléfono) hasta que empiece algo que parece otra parada. */
+    if (pending){
+      if (isDetailLine(line)){ buf.push(line); continue; }
+      flush();
+    }
+    buf.push(line);
+    if (RE_PLZ.test(line)) pending = true;
+    else if (buf.length > 8) buf.shift();
+  }
+  if (buf.length) flush();
+  return out;
+}
+
+/* ===================== escritura rápida ===================== */
+/* "Hauptstr. 14 50823 9:30" -> dirección "Hauptstr. 14, 50823 Köln" + hora 09:30.
+   La ciudad se pone sola para no tener que escribirla veinte veces. */
+function expandAddress(txt){
+  var s = String(txt || "").trim().replace(/\s+/g, " ").replace(/[,;]+$/, "");
+  var city = (CFG.city || "").trim();
+  if (!s) return "";
+  if (!city) return s;
+  if (RE_PLZ.test(s)) return s;                                  /* ya trae código postal y sitio */
+  var esc = city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (new RegExp("\\b" + esc + "\\b", "i").test(s)) return s;     /* ya nombra la ciudad */
+  var m = s.match(/^(.*?)[,\s]+(\d{4,5})$/);                      /* acaba en un código postal suelto */
+  if (m) return m[1].trim() + ", " + m[2] + " " + city;
+  return s + ", " + city;
+}
+function quickAdd(raw){
+  var s = String(raw || "").trim();
+  if (!s) return null;
+  var time = null;
+  /* La hora puede ir delante o detrás; se saca y se quita del texto. */
+  var m = s.match(/(^|\s)(\d{1,2}[:.]\d{2})(\s|$)/) || s.match(/(^|\s)(\d{1,2})\s*(?:h|Uhr)(\s|$)/i);
+  if (m){
+    time = normTime(m[2].replace(".", ":"));
+    if (time) s = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).trim();
+  }
+  var addr = expandAddress(s);
+  if (!addr) return null;
+  var stop = cleanStop({ id: uid(), name:"", address: addr, time: time, notes:"",
+                         lat:null, lon:null, done:false, manual:true });
+  S.stops.push(stop);
+  return stop;
+}
+
+/* ===================== coordenadas (opcional) ===================== */
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+/* Lo que se consulta fuera. En el modo normal es SOLO «50667 Köln»: un
+   distrito postal, no la dirección de nadie. */
+function geoQuery(addr){
+  if (CFG.geoMode === "off") return null;
+  if (CFG.geoMode === "full") return String(addr || "").trim() || null;
+  var m = String(addr || "").match(/\b(\d{4,5}\s+[A-Za-zÄÖÜäöüßÁÉÍÓÚÑáéíóúñ][A-Za-zÄÖÜäöüßÁÉÍÓÚÑáéíóúñ'.\- ]{1,40})/);
+  if (m) return m[1].trim().replace(/\s+/g, " ");
+  return (CFG.city || "").trim() || null;   /* sin código postal, al menos la ciudad */
+}
+async function geocodeOne(q){
+  var key = q.toLowerCase();
+  if (geoCache[key]) return geoCache[key];
+  var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=" + encodeURIComponent(q);
+  var res = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!res.ok) throw new Error("http " + res.status);
+  var arr = await res.json();
+  if (!Array.isArray(arr) || !arr.length) return null;
+  var hit = { lat: num(arr[0].lat), lon: num(arr[0].lon) };
+  if (!geoOk(hit)) return null;
+  geoCache[key] = hit; saveGeoCache();
+  return hit;
+}
+async function geocodeAll(){
+  if (CFG.geoMode === "off") return;
+  /* Agrupamos por consulta: 80 clientes de 6 códigos postales = 6 consultas. */
+  var map = {}, q;
+  S.stops.forEach(function(s){
+    if (!s.address || geoOk(s)) return;
+    q = geoQuery(s.address);
+    if (q) (map[q] = map[q] || []).push(s);
+  });
+  if (CFG.startAddr && !geoOk({lat:CFG.startLat, lon:CFG.startLon})){
+    q = geoQuery(CFG.startAddr);
+    if (q) (map[q] = map[q] || []).push({ __start: true });
+  }
+  var keys = Object.keys(map);
+  if (!keys.length){ setGeoChip(t("geoDone", {n: S.stops.filter(geoOk).length})); return; }
+
+  var btn = el("btnGeocode");
+  btn.disabled = true;
+  var done = 0;
+  for (var i = 0; i < keys.length; i++){
+    setGeoChip(t("geoing", {i:i+1, n:keys.length}));
+    var cached = !!geoCache[keys[i].toLowerCase()];
+    try {
+      var hit = await geocodeOne(keys[i]);
+      if (hit) map[keys[i]].forEach(function(s){
+        if (s.__start){ CFG.startLat = hit.lat; CFG.startLon = hit.lon; persistCfg(); }
+        else { s.lat = hit.lat; s.lon = hit.lon; done++; }
+      });
+    } catch(e){ /* una consulta que falla no para el resto */ }
+    if (!cached) await sleep(1100);   /* el servicio público admite una consulta por segundo */
+  }
+  btn.disabled = false;
+  setGeoChip(done ? t("geoDone", {n:done}) : t("geoNone"));
+  persist(); resort(false); render();
+}
+function paintGeoNote(){
+  el("geoNote").textContent = CFG.geoMode === "full" ? t("geoNoteFull")
+                            : CFG.geoMode === "off"  ? t("geoNoteOff")
+                            : t("geoNotePlz");
+  el("btnGeocode").hidden = CFG.geoMode === "off";
+}
+function setGeoChip(text){
+  var c = el("geoChip");
+  c.hidden = !text;
+  c.textContent = text || "";
+}
+
+/* ===================== idioma ===================== */
+function setLang(lang, quiet){
+  LANG = (lang === "de") ? "de" : "es";
+  CFG.lang = LANG;
+  document.documentElement.lang = LANG;
+  el("langEs").setAttribute("aria-pressed", String(LANG === "es"));
+  el("langDe").setAttribute("aria-pressed", String(LANG === "de"));
+  el("brandA").textContent = t("brandA");
+  el("brandB").textContent = t("brandB");
+  el("day").setAttribute("aria-label", t("dayAria"));
+  el("startAddr").placeholder = t("startPh");
+  el("quickAdd").placeholder = t("quickPh");
+  el("cityDef").placeholder = t("cityPh");
+  el("storeNote").textContent = navigator.onLine ? t("sLocal") : t("sOffline");
+  var nodes = document.querySelectorAll("[data-t]");
+  for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-t"));
+  el("geoMode").value = CFG.geoMode;             /* reescribir las opciones pierde la selección */
+  el("keepDays").value = String(CFG.keepDays);
+  paintGeoNote();
+  renderCands(); render();
+  if (!quiet) persistCfg();
+}
+
+/* ===================== pintado ===================== */
+function fieldFor(label, obj, key, type){
+  var f = document.createElement("div"); f.className = "field";
+  var l = document.createElement("label");
+  var inp = document.createElement("input");
+  inp.id = "f-" + key + "-" + (obj.id || "new");
+  inp.type = type; inp.value = obj[key] == null ? "" : obj[key];
+  l.setAttribute("for", inp.id); l.textContent = label;
+  inp.addEventListener("input", function(){ obj[key] = (key === "time") ? normTime(inp.value) : inp.value; });
+  f.appendChild(l); f.appendChild(inp);
+  return f;
+}
+function renderCands(){
+  var box = el("cands");
+  box.innerHTML = "";
+  el("review").hidden = cands.length === 0;
+  if (!cands.length) return;
+  el("reviewHead").textContent = cands.length === 1 ? t("read1") : t("readN", {n:cands.length});
+  cands.forEach(function(c, idx){
+    var d = document.createElement("div"); d.className = "cand";
+    var top = document.createElement("div"); top.className = "cand-top";
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = c.keep; cb.id = "keep-" + c.id;
+    cb.addEventListener("change", function(){ c.keep = cb.checked; });
+    var lab = document.createElement("label");
+    lab.className = "eyebrow"; lab.setAttribute("for", cb.id); lab.textContent = t("candN", {n:idx+1});
+    top.appendChild(cb); top.appendChild(lab);
+    if (c.shaky) top.appendChild(chip(t("cShaky"), "chip-warn"));
+    d.appendChild(top);
+    d.appendChild(fieldFor(t("fClient"), c, "name", "text"));
+    d.appendChild(fieldFor(t("fAddr"), c, "address", "text"));
+    var g = document.createElement("div"); g.className = "grid2";
+    g.appendChild(fieldFor(t("fTime"), c, "time", "time"));
+    g.appendChild(fieldFor(t("fNotes"), c, "notes", "text"));
+    d.appendChild(g);
+    box.appendChild(d);
+  });
+}
+function chip(text, cls){
+  var c = document.createElement("span"); c.className = "chip " + (cls || ""); c.textContent = text; return c;
+}
+function iconBtn(text, fn, aria){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "icon-btn"; b.textContent = text;
+  if (aria) b.setAttribute("aria-label", aria);
+  b.addEventListener("click", fn);
+  return b;
+}
+function render(){
+  var mode = metricMode();
+  var placeable = makePlaceable(mode);
+  var legs = legPlan();
+  var cur = currentLegIndex(legs);
+  var inLeg = {};
+  if (cur >= 0) legs[cur].items.forEach(function(e){ inLeg[e.idx] = true; });
+
+  var pending = S.stops.filter(function(s){ return !s.done; });
+  var timed = pending.filter(function(s){ return !!s.time; }).length;
+  var tally = el("tally");
+  tally.innerHTML = "";
+  if (S.stops.length && !pending.length){
+    tally.textContent = t("allDoneTally");
+  } else {
+    var b = document.createElement("b"); b.textContent = String(pending.length);
+    tally.appendChild(b);
+    tally.appendChild(document.createTextNode(
+      " " + (pending.length === 1 ? t("stops1") : t("stopsN")) + (timed ? t("withTime", {n:timed}) : "")));
+  }
+
+  el("empty").hidden = S.stops.length > 0;
+  el("routeBox").hidden = S.stops.length === 0;
+  var anyDone = S.stops.some(function(s){ return s.done; });
+  el("btnHideDone").hidden = !anyDone;
+  el("btnHideDone").textContent = CFG.hideDone ? t("showAll") : t("hideDone");
+
+  var list = el("stops");
+  list.innerHTML = "";
+  var firstPending = true;
+  S.stops.forEach(function(s, i){
+    if (CFG.hideDone && s.done) return;
+    var li = document.createElement("li");
+    li.className = "stop" + (s.done ? " is-done" : "") + (inLeg[i] ? " in-leg" : "");
+    if (!s.done && firstPending){ li.className += " is-next"; firstPending = false; }
+
+    var badge = document.createElement("div");
+    badge.className = "badge"; badge.textContent = letter(i);
+    li.appendChild(badge);
+
+    var main = document.createElement("div"); main.className = "stop-main";
+    var tm = document.createElement("div");
+    if (s.time){ tm.className = "stop-time tnum"; tm.textContent = s.time; }
+    else { tm.className = "stop-time free"; tm.textContent = t("noTime"); }
+    main.appendChild(tm);
+    if (s.name){ var n = document.createElement("div"); n.className = "stop-name"; n.textContent = s.name; main.appendChild(n); }
+    var a = document.createElement("div"); a.className = "stop-addr"; a.textContent = s.address || t("noAddr");
+    main.appendChild(a);
+    if (s.notes){ var no = document.createElement("div"); no.className = "stop-addr"; no.textContent = s.notes; main.appendChild(no); }
+
+    var chips = document.createElement("div"); chips.className = "stop-chips";
+    if (!s.time && !placeable(s)) chips.appendChild(chip(mode === "geo" ? t("cNoGeo") : t("cNoPlz"), "chip-warn"));
+    if (s.done) chips.appendChild(chip(t("cDone"), "chip-ok"));
+    if (chips.children.length) main.appendChild(chips);
+    li.appendChild(main);
+
+    var acts = document.createElement("div"); acts.className = "stop-acts";
+    acts.appendChild(iconBtn(s.done ? t("aUndo") : t("aDone"), function(){ s.done = !s.done; persist(); render(); }));
+    if (!s.done) acts.appendChild(iconBtn(t("aHere"), function(){ setHere(s); }));
+    if (s.address) acts.appendChild(iconBtn(t("aNav"), function(){ openMaps([s.address]); }));
+    acts.appendChild(iconBtn(t("aEdit"), function(){ openSheet(s); }));
+    acts.appendChild(iconBtn("↑", function(){ move(i, -1); }, t("aUp")));
+    acts.appendChild(iconBtn("↓", function(){ move(i, 1); }, t("aDown")));
+    acts.appendChild(iconBtn("✕", function(){ removeStop(s.id); }, t("aDel")));
+    li.appendChild(acts);
+    list.appendChild(li);
+  });
+
+  paintLeg(legs, cur);
+  paintNote(mode, placeable);
+  paintPos();
+}
+function posLabel(){
+  if (POS && POS.kind === "gps") return t("posGps");
+  if (POS && POS.kind === "stop") return t("posStop", {a: POS.label}) + (POS.address ? " — " + POS.address : "");
+  if (CFG.startAddr) return t("posStart") + " — " + CFG.startAddr;
+  return t("posNone");
+}
+function paintPos(){
+  el("posBox").hidden = S.stops.length === 0;
+  el("posWhere").textContent = posLabel();
+  var near = CFG.orderMode === "near";
+  el("ordTime").setAttribute("aria-pressed", String(!near));
+  el("ordNear").setAttribute("aria-pressed", String(near));
+  el("ordTime").classList.toggle("btn-primary", !near);
+  el("ordNear").classList.toggle("btn-primary", near);
+  el("ordNote").textContent = near ? t("ordNearNote") : t("ordTimeNote");
+  el("btnUseStart").hidden = !POS;
+}
+/* «Estoy aquí»: esa parada pasa a ser el punto desde el que se mide. */
+function setHere(s){
+  if (geoOk(s)){
+    POS = { kind:"stop", lat:num(s.lat), lon:num(s.lon), label:letter(S.stops.indexOf(s)), address:s.address };
+    resort(false);
+  } else {
+    /* Sin coordenadas no se puede medir, pero al menos la ponemos la primera. */
+    POS = { kind:"stop", label:letter(S.stops.indexOf(s)), address:s.address };
+    var done = S.stops.filter(function(x){ return x.done; });
+    var live = S.stops.filter(function(x){ return !x.done && x !== s; });
+    S.stops = done.concat([s], live);
+    S.manual = true;
+  }
+  if (POS) POS.label = letter(S.stops.indexOf(s));
+  render(); persist();
+  toast(t("tHere", {a: POS.label}));
+}
+function useGps(){
+  if (!navigator.geolocation){ toast(t("gpsNone")); return; }
+  var btn = el("btnGps");
+  btn.disabled = true; btn.textContent = t("gpsWait");
+  navigator.geolocation.getCurrentPosition(function(p){
+    POS = { kind:"gps", lat:p.coords.latitude, lon:p.coords.longitude };
+    btn.disabled = false; btn.textContent = t("btnGps");
+    resort(false); render(); persist();
+    toast(t("gpsOk"));
+  }, function(){
+    btn.disabled = false; btn.textContent = t("btnGps");
+    toast(t("gpsNo"));
+  }, { enableHighAccuracy:true, timeout:15000, maximumAge:30000 });
+}
+function paintLeg(legs, cur){
+  var box = el("legBox");
+  if (!legs.length){ box.hidden = true; return; }
+  box.hidden = false;
+
+  if (cur < 0){
+    el("legNo").textContent = t("allDoneTitle");
+    el("legRange").textContent = "";
+    el("legBar").innerHTML = "";
+    el("btnLegMaps").hidden = true;
+    el("btnLegDone").hidden = true;
+    el("legNote").textContent = t("allDoneText");
+    return;
+  }
+  el("btnLegMaps").hidden = false;
+  el("btnLegDone").hidden = false;
+
+  var leg = legs[cur];
+  var one = legs.length === 1;
+  var pend = leg.items.filter(function(e){ return !e.stop.done; });
+  var a = letter(leg.items[0].idx), b = letter(leg.items[leg.items.length-1].idx);
+
+  el("legNo").textContent = one ? t("legOne") : t("legNo", {i:cur+1, n:legs.length});
+  el("legRange").textContent = one ? t("legRangeOne", {a:a, b:b}) : t("legRange", {a:a, b:b, k:pend.length});
+
+  var bar = el("legBar");
+  bar.innerHTML = "";
+  if (!one) legs.forEach(function(_, i){
+    var seg = document.createElement("i");
+    if (i < cur) seg.className = "on"; else if (i === cur) seg.className = "cur";
+    bar.appendChild(seg);
+  });
+
+  el("btnLegMaps").textContent = one ? t("legOpenOne") : t("legOpen", {i:cur+1});
+  el("btnLegMaps").onclick = function(){ openMaps(leg.points); };
+
+  var nextLeg = legs[cur+1];
+  el("btnLegDone").textContent = nextLeg ? t("legDone", {k: nextLeg.items.length}) : t("legDoneLast");
+  el("btnLegDone").onclick = function(){
+    leg.items.forEach(function(e){ e.stop.done = true; });
+    persist(); render(); toast(t("tLegDone"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  el("legNote").textContent = one ? t("legNoteOne") : t("legNote");
+}
+function paintNote(mode, placeable){
+  var pending = S.stops.filter(function(s){ return !s.done; });
+  var lost = pending.filter(function(s){ return !s.time && !placeable(s); }).length;
+  var parts = [];
+  if (S.manual) parts.push(t("nManual"));
+  else if (lastOrder === "near") parts.push(t("nOrderNear"));
+  else if (lastOrder === "noOrigin") parts.push(t("nNoOrigin"));
+  else if (lastOrder === "needGeo") parts.push(t("nNeedGeo"));
+  else parts.push(mode === "geo" ? t("nOrderGeo") : t("nOrderPlz"));
+  if (lost) parts.push(lost === 1 ? t("nNoGeo1") : t("nNoGeoN", {n:lost}));
+  if (!CFG.startAddr && !POS) parts.push(t("nNoStart"));
+  el("routeNote").textContent = parts.join(" ");
+}
+function move(i, dir){
+  var j = i + dir;
+  if (j < 0 || j >= S.stops.length) return;
+  var tmp = S.stops[i]; S.stops[i] = S.stops[j]; S.stops[j] = tmp;
+  S.manual = true;
+  persist(); render();
+}
+function removeStop(id){
+  S.stops = S.stops.filter(function(s){ return s.id !== id; });
+  persist(); render();
+}
+
+/* ===================== panel de edición ===================== */
+function openSheet(stop){
+  closeSheet();
+  var isNew = !stop;
+  var s = stop || { id:uid(), name:"", address:"", time:null, notes:"", lat:null, lon:null, done:false, manual:true };
+  var draft = { id:s.id, name:s.name, address:s.address, time:s.time, notes:s.notes };
+
+  var back = document.createElement("div");
+  back.className = "sheet"; back.id = "sheet";
+  back.addEventListener("click", function(e){ if (e.target === back) closeSheet(); });
+
+  var inner = document.createElement("div"); inner.className = "sheet-in";
+  var h = document.createElement("div");
+  h.className = "sheet-title"; h.textContent = isNew ? t("sheetNew") : t("sheetEdit");
+  inner.appendChild(h);
+  inner.appendChild(fieldFor(t("fClient"), draft, "name", "text"));
+  inner.appendChild(fieldFor(t("fAddr"), draft, "address", "text"));
+  var g = document.createElement("div"); g.className = "grid2";
+  g.appendChild(fieldFor(t("fTime"), draft, "time", "time"));
+  g.appendChild(fieldFor(t("fNotes"), draft, "notes", "text"));
+  inner.appendChild(g);
+
+  var row = document.createElement("div"); row.className = "btn-row";
+  var save = document.createElement("button");
+  save.type = "button"; save.className = "btn btn-primary"; save.textContent = t("save");
+  save.addEventListener("click", function(){
+    var addr = (draft.address || "").trim();
+    if (!addr && !(draft.name || "").trim()){ toast(t("tNeedAddr")); return; }
+    if (addr !== (s.address || "")){ s.lat = null; s.lon = null; }
+    s.name = (draft.name || "").trim();
+    s.address = addr;
+    s.time = normTime(draft.time);
+    s.notes = (draft.notes || "").trim();
+    if (isNew){ s.manual = true; S.stops.push(s); }
+    closeSheet();
+    render(); persist();                 /* editar una parada NO rehace la ruta */
+    if (CFG.geoMode !== "off" && navigator.onLine) geocodeAll();
+  });
+  var cancel = document.createElement("button");
+  cancel.type = "button"; cancel.className = "btn"; cancel.textContent = t("cancel");
+  cancel.addEventListener("click", closeSheet);
+  row.appendChild(save); row.appendChild(cancel);
+  inner.appendChild(row);
+  back.appendChild(inner);
+  document.body.appendChild(back);
+  var first = inner.querySelector("input");
+  if (first) first.focus();
+}
+function closeSheet(){ var s = el("sheet"); if (s) s.remove(); }
+
+/* ===================== eventos ===================== */
+el("langEs").addEventListener("click", function(){ setLang("es"); });
+el("langDe").addEventListener("click", function(){ setLang("de"); });
+el("quickForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var box = el("quickAdd");
+  var stop = quickAdd(box.value);
+  if (!stop){ box.focus(); return; }
+  box.value = "";
+  box.focus();                               /* sigue escribiendo la siguiente sin tocar nada */
+  resort(false); render(); persist();
+  toast(t("tAddedOne", {a: letter(S.stops.indexOf(stop))}));
+  if (CFG.geoMode !== "off" && navigator.onLine) geocodeAll();
+});
+el("btnPaste").addEventListener("click", function(){
+  var txt = el("pasteBox").value;
+  cands = parseSheet(txt);
+  if (!cands.length){ toast(t("pasteNone")); return; }
+  renderCands();
+  el("review").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+el("btnDropCands").addEventListener("click", function(){
+  cands = []; renderCands(); el("pasteBox").value = "";
+});
+el("btnAddCands").addEventListener("click", function(){
+  var keep = cands.filter(function(c){ return c.keep && ((c.address || "").trim() || (c.name || "").trim()); });
+  if (!keep.length){ toast(t("tNothing")); return; }
+  keep.forEach(function(c){
+    S.stops.push(cleanStop({ id:c.id, name:c.name, address:c.address, time:c.time, notes:c.notes,
+      lat:c.lat, lon:c.lon, done:false, manual:false }));
+  });
+  cands = []; renderCands();
+  el("pasteBox").value = "";
+  resort(false); render(); persist();
+  toast(keep.length === 1 ? t("tAdded1") : t("tAddedN", {n:keep.length}));
+  if (CFG.geoMode !== "off" && navigator.onLine) geocodeAll();
+});
+el("btnSort").addEventListener("click", function(){ resort(true); render(); persist(); toast(t("tReordered")); });
+el("btnReorder").addEventListener("click", function(){ resort(true); render(); persist(); toast(t("tReordered")); });
+el("btnGps").addEventListener("click", useGps);
+el("btnUseStart").addEventListener("click", function(){ POS = null; resort(false); render(); persist(); });
+el("ordTime").addEventListener("click", function(){ CFG.orderMode = "time"; persistCfg(); resort(true); render(); persist(); });
+el("ordNear").addEventListener("click", function(){ CFG.orderMode = "near"; persistCfg(); resort(true); render(); persist(); });
+el("btnManual").addEventListener("click", function(){ openSheet(null); });
+el("btnEmptyManual").addEventListener("click", function(){ openSheet(null); });
+el("btnHideDone").addEventListener("click", function(){ CFG.hideDone = !CFG.hideDone; persistCfg(); render(); });
+el("btnCopy").addEventListener("click", async function(){
+  var lines = S.stops.map(function(s, i){
+    return letter(i) + ") " + (s.time || t("noTime")) + " — " + (s.name ? s.name + " — " : "") + s.address + (s.notes ? " (" + s.notes + ")" : "");
+  });
+  var text = S.day + "\n" + (CFG.startAddr ? CFG.startAddr + "\n" : "") + lines.join("\n");
+  try { await navigator.clipboard.writeText(text); toast(t("tCopied")); }
+  catch(e){ toast(t("tNoCopy")); }
+});
+el("btnClear").addEventListener("click", function(){
+  if (!S.stops.length) return;
+  var b = el("btnClear");
+  if (b.dataset.armed === "1"){
+    b.dataset.armed = ""; b.textContent = t("btnClear");
+    S.stops = []; persist(); render(); toast(t("tCleared"));
+  } else {
+    b.dataset.armed = "1"; b.textContent = t("btnClearArmed");
+    setTimeout(function(){ if (b.dataset.armed === "1"){ b.dataset.armed = ""; b.textContent = t("btnClear"); } }, 4000);
+  }
+});
+el("day").addEventListener("change", function(){
+  var v = el("day").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)){ el("day").value = S.day; return; }
+  S.manual = false;
+  openDay(v);
+});
+el("startAddr").addEventListener("change", function(){
+  var v = el("startAddr").value.trim();
+  if (v !== CFG.startAddr){ CFG.startAddr = v; CFG.startLat = null; CFG.startLon = null; persistCfg(); resort(false); render(); toast(t("tSaved"));
+    if (CFG.geoMode !== "off" && navigator.onLine) geocodeAll(); }
+});
+el("cityDef").addEventListener("change", function(){
+  CFG.city = el("cityDef").value.trim(); persistCfg(); toast(t("tSaved"));
+});
+el("geoMode").addEventListener("change", function(){
+  CFG.geoMode = el("geoMode").value; persistCfg(); paintGeoNote();
+  if (CFG.geoMode === "off") setGeoChip(t("geoOff"));
+  resort(false); render();
+});
+el("keepDays").addEventListener("change", function(){
+  CFG.keepDays = Number(el("keepDays").value) || 7; persistCfg(); pruneOldDays();
+});
+el("btnWipe").addEventListener("click", function(){
+  var b = el("btnWipe");
+  if (b.dataset.armed === "1"){
+    b.dataset.armed = ""; b.textContent = t("btnWipe");
+    wipeAll(); toast(t("tWiped"));
+  } else {
+    b.dataset.armed = "1"; b.textContent = t("wipeArmed");
+    setTimeout(function(){ if (b.dataset.armed === "1"){ b.dataset.armed = ""; b.textContent = t("btnWipe"); } }, 4000);
+  }
+});
+el("btnGeocode").addEventListener("click", function(){ geocodeAll(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeSheet(); });
+window.addEventListener("online", function(){ el("storeNote").textContent = t("sLocal"); });
+window.addEventListener("offline", function(){ el("storeNote").textContent = t("sOffline"); });
+
+/* ===================== arranque ===================== */
+(function boot(){
+  var c = readCfg();
+  if (c) CFG = c;
+  loadGeoCache();
+  pruneOldDays();
+  el("day").value = S.day;
+  el("cityDef").value = CFG.city || "";
+  el("geoMode").value = CFG.geoMode;
+  el("keepDays").value = String(CFG.keepDays);
+  CFG.addressOnly = true;        /* sin cámara, solo hay dirección y hora */
+  el("startAddr").value = CFG.startAddr || "";
+  setLang(CFG.lang, true);
+  openDay(S.day);
+
+  if ("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>

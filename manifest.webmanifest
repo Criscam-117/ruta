@@ -1,0 +1,16 @@
+{
+  "name": "Ruta del Día",
+  "short_name": "Ruta",
+  "description": "Escanea la hoja de clientes y ordena la ruta en tramos para Google Maps.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F2ED",
+  "theme_color": "#1B1A17",
+  "lang": "es",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
